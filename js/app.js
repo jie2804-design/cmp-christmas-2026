@@ -1,5 +1,5 @@
 import { ChristmasPlazaScene } from './scene3d.js?v=20261209-admin1';
-import { fetchPublicCards, fetchCardPhoto, bindPostForm, fetchExecutiveNames } from './data-service.js?v=20261209-admin1';
+import { fetchPublicCards, fetchCardPhoto, bindPostForm, fetchExecutiveNames } from './data-service.js?v=20261209-moderate1';
 
 let plazaScene = null;
 let allCards = [];
@@ -76,6 +76,7 @@ function openDrawer() {
   renderDrawerList();
   drawerBackdrop.classList.add('open');
   wishDrawer.classList.add('open');
+  void loadCards().then(()=>{if(wishDrawer.classList.contains('open'))renderDrawerList();});
 }
 
 function closeDrawer() {

@@ -157,17 +157,18 @@
     <form id="cmp-post-form" autocomplete="off">
       <button type="button" id="cmp-post-close" class="cmp-close" aria-label="關閉">✕</button>
       <h2 id="cmp-post-title">寫一張聖誕小卡</h2>
+      <p id="cmp-post-deadline" hidden></p>
       <p>每個員編最多 10 張，僅前 3 張計入抽獎。第 4 張起仍可展示。</p>
       <label>你的員工編號 <small>僅供限額及抽獎核對，不公開</small><input name="staff" type="text" required maxlength="20" spellcheck="false" autocapitalize="characters" autocomplete="off"></label>
       <label>公開署名 <small>暱稱或你願意公開的姓名，選填</small><input name="publicName" type="text" maxlength="30" placeholder="不填則顯示為啟新夥伴" autocomplete="off"></label>
       <label>祝福對象 <small>請用暱稱或團隊名稱</small><input name="recipient" maxlength="40" placeholder="例如：一起努力的夥伴"></label>
       <label>小卡內容<textarea name="message" rows="4" maxlength="240" placeholder="寫下你想說的話"></textarea></label>
       <label>手寫小卡照片（選填）<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <p>文字會在公開祝福牆展示，請只填你願意公開的資料，不要填員編或聯絡資料。照片確認沒有個資後才展示。</p>
+      <p>送出後，文字和照片會立即公開。請勿在小卡文字或照片中放入員工編號、聯絡方式或其他個資。</p>
       <p id="cmp-post-result" role="status" aria-live="polite"></p>
       <button type="submit" class="nav-pill">送出小卡</button>
     </form>
   </dialog>
-  <script type="module" src="./js/app.js?v=20261209-admin1"></script>
+  <script type="module" src="./js/app.js?v=20261209-moderate1"></script>
 </body>
 </html>

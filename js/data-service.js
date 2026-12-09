@@ -42,17 +42,20 @@ async function jpeg(file){
   throw new Error('invalid_photo');
 }
 export async function fetchExecutiveNames(){const rows=await rpc('cmp_exec_names');return Object.fromEntries(rows.map(r=>[r.role_id,r.display_name]));}
-const errors={invalid_name:'公開署名不能超過 30 字，也不要含員工編號或聯絡資料。',closed:'投稿目前尚未開放。',limit_10:'這個員編已達 10 張上限，這次未送出。',private_content:'請移除小卡裡的員編或聯絡資料，再送出。',invalid:'請確認填寫內容。',invalid_photo:'這張照片無法處理，請換成 JPG、PNG 或 WebP。',photo_capacity:'照片空間已滿，仍可送出文字小卡。',busy:'目前投稿較多，請稍後再試。'};
+const errors={invalid_name:'公開署名不能超過 30 字，也不要含員工編號或聯絡資料。',closed:'目前已停止收件，仍可瀏覽祝福牆。',limit_10:'這個員編已達 10 張上限，這次未送出。',private_content:'請移除小卡裡的員編或聯絡資料，再送出。',invalid:'請確認填寫內容。',invalid_photo:'這張照片無法處理，請換成 JPG、PNG 或 WebP。',photo_capacity:'照片空間已滿，仍可送出文字小卡。',busy:'目前投稿較多，請稍後再試。'};
 export function bindPostForm(refresh){
-  const form=document.getElementById('cmp-post-form'),dlg=document.getElementById('cmp-post-dialog'),out=document.getElementById('cmp-post-result'),send=form.querySelector('button[type=submit]');let token=null;
+  const form=document.getElementById('cmp-post-form'),dlg=document.getElementById('cmp-post-dialog'),out=document.getElementById('cmp-post-result'),send=form.querySelector('button[type=submit]');let token=null,postingOpen=false;
+  const deadline=document.getElementById('cmp-post-deadline');
   document.getElementById('cmp-post-open').addEventListener('click',async()=>{
-    out.textContent='';send.disabled=true;dlg.showModal();
-    try{const on=await rpc('cmp_form_status');send.disabled=!on;if(!on)out.textContent=errors.closed;}catch{out.textContent='目前無法連線，請稍後再開啟表單。';}
+    out.textContent='';deadline.hidden=true;send.disabled=true;postingOpen=false;dlg.showModal();
+    try{const current=await rpc('cmp_event_post_status');postingOpen=current.open;send.disabled=!postingOpen;
+      if(current.deadline){deadline.textContent='投稿截止：'+(new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short'})).format(new Date(current.deadline))+'（台灣時間）';deadline.hidden=false;}
+      if(!postingOpen)out.textContent=errors.closed;}catch{out.textContent='目前無法連線，請稍後再開啟表單。';}
   });
   document.getElementById('cmp-post-close').addEventListener('click',()=>dlg.close());
   form.addEventListener('input',()=>{token=null;});
   form.addEventListener('submit',async(e)=>{
-    e.preventDefault();const fd=new FormData(form),code=String(fd.get('staff')).normalize('NFKC').trim().toUpperCase(),message=String(fd.get('message')).trim(),file=fd.get('image');
+    e.preventDefault();if(!postingOpen)return;const fd=new FormData(form),code=String(fd.get('staff')).normalize('NFKC').trim().toUpperCase(),message=String(fd.get('message')).trim(),file=fd.get('image');
     if(!/^[A-Z0-9][A-Z0-9_.-]{0,19}$/.test(code)){out.textContent='請輸入 1–20 字的員工編號。';return;}
     if(!message&&!file?.size){out.textContent='請填寫祝福內容，或選一張手寫小卡照片。';return;}
     send.disabled=true;out.textContent='正在送出…';
@@ -61,8 +64,8 @@ export function bindPostForm(refresh){
       token ||= crypto.randomUUID();
       const x=await rpc('cmp_open_post_named',{p_code:code,p_public_name:String(fd.get('publicName')||'').trim(),p_recipient:String(fd.get('recipient')).trim(),p_message:message,p_token:token,p_photo:photo});
       form.reset();token=null;
-      out.textContent='第 '+x.number+' 張已送出。'+(x.ticket?'這張計入抽獎資格。':'這張不計入抽獎。')+(x.review?'照片待審核後展示。':'已顯示在祝福牆。');
+      out.textContent='第 '+x.number+' 張已送出。'+(x.ticket?'這張計入抽獎資格。':'這張不計入抽獎。')+'已顯示在祝福牆。';
       await refresh().catch(()=>{});
-    }catch(err){out.textContent=errors[err.message]||'暫時無法確認是否送出，可直接重試。';}finally{send.disabled=false;}
+    }catch(err){if(err.message==='closed')postingOpen=false;out.textContent=errors[err.message]||'暫時無法確認是否送出，可直接重試。';}finally{send.disabled=!postingOpen;}
   });
 }
