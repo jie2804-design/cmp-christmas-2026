@@ -1,3 +1,4 @@
+import { makeCardExport } from './card-export.js?v=20261209-tabs1';
 import { rpc } from './data-service.js?v=20261209-moderate1';
 const $=id=>document.getElementById(id), key='cmp_event_admin_session';
 let session=sessionStorage.getItem(key)||'';
@@ -11,11 +12,11 @@ function render(rows){
    const field=document.createElement('input');field.name=row.role_id;field.maxLength=30;field.required=true;field.value=row.display_name;label.append(field);tile.append(img,label);panel.append(tile);
  }
 }
-function signedOut(){session='';sessionStorage.removeItem(key);$('manage').hidden=true;$('event-controls').hidden=true;$('card-controls').hidden=true;$('admin-cards').replaceChildren();if($('delete-dialog').open)$('delete-dialog').close('cancel');$('login').hidden=false;$('signout').hidden=true;}
+function signedOut(){session='';sessionStorage.removeItem(key);$('admin-tabs').hidden=true;$('manage').hidden=true;$('event-controls').hidden=true;$('card-controls').hidden=true;$('admin-cards').replaceChildren();if($('delete-dialog').open)$('delete-dialog').close('cancel');$('login').hidden=false;$('signout').hidden=true;}
 async function show(){
   if(!session)return;
   if(!(await rpc('cmp_role_session',{p_token:session}))) {signedOut();status('請重新登入。');return;}
-  render(await rpc('cmp_exec_names'));$('manage').hidden=false;$('login').hidden=true;$('signout').hidden=false;$('event-controls').hidden=false;$('card-controls').hidden=false;await Promise.all([loadDeadline(),loadAdminCards(0)]);
+  $('login').hidden=true;$('signout').hidden=false;$('admin-tabs').hidden=false;activateTab(0);await Promise.all([loadDeadline(),loadAdminCards(0),loadRoles()]);
 }
 $('login-form').addEventListener('submit',async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;status('登入中…');try{
@@ -121,4 +122,40 @@ $('delete-dialog').addEventListener('close',()=>{
 $('refresh-cards').addEventListener('click',()=>void loadAdminCards(0));
 prev.addEventListener('click',()=>void loadAdminCards(page-1));
 next.addEventListener('click',()=>void loadAdminCards(page+1));
+async function loadRoles(){
+ const token=session;
+ try{const names=await rpc('cmp_exec_names');if(session===token)render(names);}
+ catch{if(session===token)status('無法載入主管名稱，請重新整理。');}
+}
+const tabs=['tab-cards','tab-event','tab-roles'].map($);
+const panels=['card-controls','event-controls','manage'].map($);
+function activateTab(index,focus=false){
+ if(!session)return;
+ tabs.forEach((tab,i)=>{
+  const selected=i===index;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;panels[i].hidden=!selected;
+ });
+ if(focus)tabs[index].focus();
+}
+tabs.forEach((tab,i)=>{
+ tab.addEventListener('click',()=>activateTab(i));
+ tab.addEventListener('keydown',e=>{
+  const nextIndex={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+  if(nextIndex!==undefined){e.preventDefault();activateTab(nextIndex,true);}
+ });
+});
+$('export-cards').addEventListener('click',async()=>{
+ const btn=$('export-cards'),token=session;if(!token||btn.disabled)return;
+ btn.disabled=true;status('正在產生 Excel…');
+ try{
+  const rows=await rpc('cmp_role_export_cards',{p_token:token});
+  if(session!==token)return;
+  if(!Array.isArray(rows))throw new Error('invalid_export');
+  const url=URL.createObjectURL(makeCardExport(rows));
+  const link=document.createElement('a');link.href=url;link.download='啟新聖誕小卡_投稿明細_'+new Date(Date.now()+8*3600000).toISOString().slice(0,10)+'.xlsx';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status('已下載投稿明細，共 '+rows.length+' 筆。');
+ }catch(err){if(session===token)failed(err,'未能下載投稿明細，請再試一次。');}
+ finally{btn.disabled=false;}
+});
 show().catch(()=>{signedOut();status('暫時無法確認登入，請重試。');});

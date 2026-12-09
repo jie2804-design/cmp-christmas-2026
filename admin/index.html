@@ -1,9 +1,15 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; script-src 'self'; connect-src https://ubaypwnruvmcgvogfpbx.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:"><title>管理員登入｜啟新聖誕小卡</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#062521;color:#fff0d1;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:32px 18px}.panel{border:1px solid #918157;border-radius:18px;padding:20px;margin:18px 0;background:#123d36}[hidden]{display:none!important}a{color:#ffe8a5}h1,h2{line-height:1.2}label{display:grid;gap:5px;margin:.6rem 0}input,button{font:inherit;border-radius:9px;border:1px solid #a59163;padding:.55rem}input{background:#0b2e28;color:white;width:100%}button{background:#e9cc88;color:#142d26;cursor:pointer;font-weight:700}button:disabled{opacity:.6;cursor:wait}.grid{display:grid;gap:.55rem 1rem;grid-template-columns:repeat(3,minmax(0,1fr))}.tile{background:#163f37;border-radius:12px;padding:10px;text-align:center}.tile img{width:72px;height:85px;object-fit:contain}.tile label{text-align:left}#status{min-height:1.45em;color:#ffe4a8}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}@media(max-width:565px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 10px}.panel{padding:14px}}
 .actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}.card-row{border-top:1px solid #918157;margin-top:.8rem;padding-top:.8rem}.card-row p{white-space:pre-wrap;overflow-wrap:anywhere}.card-row img{display:block;margin-top:.7rem;max-width:100%;max-height:360px;object-fit:contain}.card-row small{color:#f2dbaa}.secondary{background:transparent;color:#ffe8a5}.danger{background:#f7a79b;color:#401811}#delete-dialog{max-width:min(90%,440px);border:1px solid #918157;border-radius:12px;padding:1.25rem;background:#123d36;color:#fff0d1}#delete-dialog::backdrop{background:#000a}#status{position:sticky;bottom:0;background:#062521;border-radius:8px;padding:.4rem .6rem}#status:empty{display:none}
+.admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:1.3rem;border-bottom:1px solid #918157}.admin-tabs button{border-radius:.7rem .7rem 0 0;background:#0b302a;color:#ffe8a5;border-bottom:0;line-height:1.35;padding:.7rem .25rem}.admin-tabs button[aria-selected="true"]{background:#e9cc88;color:#142d26}.admin-tabs button:focus-visible{outline:2px solid white;outline-offset:2px}.admin-tabs+.panel,.panel[role="tabpanel"]{margin-top:.65rem}.export-note{font-size:.85rem;color:#f2dbaa;margin:.5rem 0 1rem}@media(max-width:400px){.admin-tabs button{font-size:.86rem}}
 </style></head><body><main><header><a href="../">回到活動首頁</a><button type="button" id="signout" hidden>登出</button></header><h1>啟新聖誕小卡管理</h1>
 <section class="panel" id="login"><h2>管理員登入</h2><form id="login-form"><label>管理員帳號<input id="user" autocomplete="username" required maxlength="60"></label><label>密碼<input id="pass" type="password" autocomplete="current-password" required maxlength="72"></label><button type="submit">登入</button></form></section>
-<section class="panel" id="event-controls" hidden>
+<div class="admin-tabs" id="admin-tabs" role="tablist" aria-label="後台管理分頁" hidden>
+  <button type="button" role="tab" id="tab-cards" aria-controls="card-controls" aria-selected="true">投稿管理</button>
+  <button type="button" role="tab" id="tab-event" aria-controls="event-controls" aria-selected="false" tabindex="-1">活動設定</button>
+  <button type="button" role="tab" id="tab-roles" aria-controls="manage" aria-selected="false" tabindex="-1">主管名稱</button>
+</div>
+<section class="panel" id="event-controls" role="tabpanel" aria-labelledby="tab-event" hidden>
   <h2>活動截止時間</h2>
   <p>使用台灣時間。到點後停止收件，已公開的小卡仍可瀏覽。</p>
   <form id="deadline-form">
@@ -12,10 +18,11 @@
   </form>
   <p id="deadline-state" aria-live="polite"></p>
 </section>
-<section class="panel" id="card-controls" hidden>
+<section class="panel" id="card-controls" role="tabpanel" aria-labelledby="tab-cards" hidden>
   <h2>投稿管理</h2>
   <p>新投稿會立即公開。隱藏後可以再公開；刪除後無法復原，也不會退回投稿名額。</p>
-  <div class="actions"><button type="button" id="refresh-cards" class="secondary">重新整理</button><button type="button" id="prev-cards" class="secondary" disabled>上一頁</button><button type="button" id="next-cards" class="secondary" disabled>下一頁</button></div>
+  <div class="actions"><button type="button" id="export-cards">匯出 Excel</button><button type="button" id="refresh-cards" class="secondary">重新整理</button><button type="button" id="prev-cards" class="secondary" disabled>上一頁</button><button type="button" id="next-cards" class="secondary" disabled>下一頁</button></div>
+  <p class="export-note">匯出全部未刪除的投稿（含已隱藏小卡），檔案內含員工編號，請限內部使用。</p>
   <p id="cards-state" aria-live="polite"></p>
   <div id="admin-cards"></div>
 </section>
@@ -24,5 +31,5 @@
   <p>文字與照片會移除，無法復原。如果只想讓前台看不到，請改用「隱藏」。</p>
   <form method="dialog" class="actions"><button value="cancel" autofocus class="secondary">取消</button><button value="delete" class="danger">確認刪除</button></form>
 </dialog>
-<section class="panel" id="manage" hidden><h2>9 位主管顯示名稱</h2><p>儲存後重新整理活動首頁就會看到新名稱，圖片和動畫不會改動。</p><form id="names-form"><div class="grid" id="names"></div><button type="submit">儲存名稱</button></form></section>
-<p id="status" role="status" aria-live="polite"></p></main><script type="module" src="../js/role-admin.js?v=20261209-moderate1"></script></body></html>
+<section class="panel" id="manage" role="tabpanel" aria-labelledby="tab-roles" hidden><h2>9 位主管顯示名稱</h2><p>儲存後重新整理活動首頁就會看到新名稱，圖片和動畫不會改動。</p><form id="names-form"><div class="grid" id="names"></div><button type="submit">儲存名稱</button></form></section>
+<p id="status" role="status" aria-live="polite"></p></main><script type="module" src="../js/role-admin.js?v=20261209-tabs1"></script></body></html>
