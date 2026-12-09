@@ -1,5 +1,5 @@
-import { ChristmasPlazaScene } from './scene3d.js?v=20261209-roles';
-import { fetchPublicCards, fetchCardPhoto, bindPostForm } from './data-service.js?v=20261209-open10';
+import { ChristmasPlazaScene } from './scene3d.js?v=20261209-admin1';
+import { fetchPublicCards, fetchCardPhoto, bindPostForm, fetchExecutiveNames } from './data-service.js?v=20261209-admin1';
 
 let plazaScene = null;
 let allCards = [];
@@ -181,6 +181,7 @@ function initUI() {
       const role = document.createElement('img');
       role.src = './assets/chibi/exec_' + i + '.png';
       role.alt = '聖誕主管角色 ' + i;
+      role.dataset.role = 'exec_' + i;
       role.style.setProperty('--step', i);
       row.append(role);
     }
@@ -192,6 +193,10 @@ function initUI() {
   }
 
   bindPostForm(async()=>{await loadCards(); if(wishDrawer.classList.contains('open')) renderDrawerList();});
+
+  const applyNames=async()=>{try{const names=await fetchExecutiveNames();plazaScene?.setExecutiveNames(names);for(const r of document.querySelectorAll(".no-webgl-roles img[data-role]")){const label=names[r.dataset.role];if(label)r.alt=label;}}catch{}};
+  void applyNames();
+  window.addEventListener("focus",applyNames);
 
   // Load cards and fade out loading screen
   loadCards().finally(() => {

@@ -1425,7 +1425,10 @@ export class ChristmasPlazaScene {
       entry = { el, walker, expiresAt: 0 };
       this.activeBubbles.set(walker.id, entry);
     }
-    entry.el.innerHTML = `<span class="speaker-tag">${walker.name}</span>${text}`;
+    const speaker = document.createElement('span');
+    speaker.className = 'speaker-tag';
+    speaker.textContent = walker.name;
+    entry.el.replaceChildren(speaker, document.createTextNode(text));
     entry.el.style.opacity = '1';
     entry.expiresAt = this.clock.getElapsedTime() + duration;
   }
@@ -1549,6 +1552,14 @@ export class ChristmasPlazaScene {
         this.callbacks.onFollowChange(target.name);
       }
     }
+  }
+
+  setExecutiveNames(names) {
+    for (const w of this.walkers) {
+      const label = names[w.id];
+      if (/^exec_[1-9]$/.test(w.id) && typeof label === 'string' && label.trim()) w.name = label.trim();
+    }
+    if (this.cameraMode === 'follow' && this.walkers[this.followIndex]) this.onFollowChange?.(this.walkers[this.followIndex].name);
   }
 
   nextFollowTarget() {

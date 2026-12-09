@@ -6,7 +6,7 @@ const cards = [
 
 const origin='https://ubaypwnruvmcgvogfpbx.supabase.co';
 const publicKey='sb_publishable_zv7oxhSVjPLXyhxNQe1NVQ_wQFHBYvs';
-async function rpc(name,body={}){
+export async function rpc(name,body={}){
   const response=await fetch(origin+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});
   const result=await response.json();
   if(!response.ok) throw new Error(result.message||'connection');
@@ -15,13 +15,13 @@ async function rpc(name,body={}){
 export async function fetchPublicCards(){
   const all=[];
   for(let offset=0;offset<=3000;offset+=100){
-    const page=await rpc('cmp_open_wall',{p_offset:offset});
+    const page=await rpc('cmp_named_wall',{p_offset:offset});
     if(!Array.isArray(page)) throw new Error('Invalid wall response');
     all.push(...page);
     if(page.length<100) break;
   }
   if(!all.length) return {cards,stats:{totalCards:cards.length},demo:true};
-  return {cards:all.map((c,i)=>({id:c.id,recipient:c.recipient,message:c.message,hasPhoto:c.has_photo,cardType:c.has_photo?'upload':'online',senderName:'啟新夥伴',sticker:['🎄','✨','🎁'][i%3],theme:['gold','emerald','ruby'][i%3],createdAt:c.created_at})),stats:{totalCards:all.length},demo:false};
+  return {cards:all.map((c,i)=>({id:c.id,recipient:c.recipient,message:c.message,hasPhoto:c.has_photo,cardType:c.has_photo?'upload':'online',senderName:c.public_name||'啟新夥伴',sticker:['🎄','✨','🎁'][i%3],theme:['gold','emerald','ruby'][i%3],createdAt:c.created_at})),stats:{totalCards:all.length},demo:false};
 }
 export async function fetchCardPhoto(id){
   const b64=await rpc('cmp_open_photo',{p_id:id});
@@ -41,7 +41,8 @@ async function jpeg(file){
   }
   throw new Error('invalid_photo');
 }
-const errors={closed:'投稿目前尚未開放。',limit_10:'這個員編已達 10 張上限，這次未送出。',private_content:'請移除小卡裡的員編或聯絡資料，再送出。',invalid:'請確認填寫內容。',invalid_photo:'這張照片無法處理，請換成 JPG、PNG 或 WebP。',photo_capacity:'照片空間已滿，仍可送出文字小卡。',busy:'目前投稿較多，請稍後再試。'};
+export async function fetchExecutiveNames(){const rows=await rpc('cmp_exec_names');return Object.fromEntries(rows.map(r=>[r.role_id,r.display_name]));}
+const errors={invalid_name:'公開署名不能超過 30 字，也不要含員工編號或聯絡資料。',closed:'投稿目前尚未開放。',limit_10:'這個員編已達 10 張上限，這次未送出。',private_content:'請移除小卡裡的員編或聯絡資料，再送出。',invalid:'請確認填寫內容。',invalid_photo:'這張照片無法處理，請換成 JPG、PNG 或 WebP。',photo_capacity:'照片空間已滿，仍可送出文字小卡。',busy:'目前投稿較多，請稍後再試。'};
 export function bindPostForm(refresh){
   const form=document.getElementById('cmp-post-form'),dlg=document.getElementById('cmp-post-dialog'),out=document.getElementById('cmp-post-result'),send=form.querySelector('button[type=submit]');let token=null;
   document.getElementById('cmp-post-open').addEventListener('click',async()=>{
@@ -58,7 +59,7 @@ export function bindPostForm(refresh){
     try{
       const photo=file?.size?await jpeg(file):null;
       token ||= crypto.randomUUID();
-      const x=await rpc('cmp_open_post',{p_code:code,p_recipient:String(fd.get('recipient')).trim(),p_message:message,p_token:token,p_photo:photo});
+      const x=await rpc('cmp_open_post_named',{p_code:code,p_public_name:String(fd.get('publicName')||'').trim(),p_recipient:String(fd.get('recipient')).trim(),p_message:message,p_token:token,p_photo:photo});
       form.reset();token=null;
       out.textContent='第 '+x.number+' 張已送出。'+(x.ticket?'這張計入抽獎資格。':'這張不計入抽獎。')+(x.review?'照片待審核後展示。':'已顯示在祝福牆。');
       await refresh().catch(()=>{});
