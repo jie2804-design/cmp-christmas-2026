@@ -1,4 +1,4 @@
-import { ChristmasPlazaScene } from './scene3d.js';
+import { ChristmasPlazaScene } from './scene3d.js?v=20261209-roles';
 import { fetchPublicCards } from './data-service.js';
 
 let plazaScene = null;
