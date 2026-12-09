@@ -1,3 +1,4 @@
+import { brandPlaques } from './brand-plaques.js?v=20261209-brands1';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -296,12 +297,13 @@ export class ChristmasPlazaScene {
       this.scene.add(m);
     }
 
-    // Charming illuminated 3D Official Logo Welcome Plaque in front of the plaza
-    this.buildLogoPlaque();
+    this.logoPlaques = brandPlaques.map(brand => this.buildLogoPlaque(brand));
+    this.layoutLogoPlaques();
   }
 
-  buildLogoPlaque() {
+  buildLogoPlaque(brand) {
     const g = new THREE.Group();
+    g.name = 'Logo plaque: ' + brand.name;
     const postMat = new THREE.MeshStandardMaterial({ color: 0x224b44, roughness: 0.45, metalness: 0.35 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5c76b, roughness: 0.3, metalness: 0.55 });
 
@@ -316,7 +318,7 @@ export class ChristmasPlazaScene {
       g.add(finial);
     }
 
-    // Snow-white luminous signboard carrying the official 2026 Creative Life Science Logo
+    // Shared snowy gold frame, with each official logo shown at its own aspect ratio.
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.94, 0.1), goldMat);
     frame.position.set(0, 0.78, 0);
     frame.castShadow = true;
@@ -324,18 +326,26 @@ export class ChristmasPlazaScene {
 
     const backing = new THREE.Mesh(
       new THREE.BoxGeometry(2.6, 0.84, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xffffff })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: !brand.crop })
     );
     backing.position.set(0, 0.78, 0);
     g.add(backing);
 
-    const logoTex = new THREE.TextureLoader().load('./assets/cmp-logo-2026.png');
+    const logoTex = new THREE.TextureLoader().load(brand.asset);
     logoTex.colorSpace = THREE.SRGBColorSpace;
-    logoTex.anisotropy = 8;
-
+    logoTex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    let width = 2.3, height = 0.63;
+    if (brand.crop) {
+      const [x, y, w, h] = brand.crop;
+      const [iw, ih] = brand.imageSize;
+      logoTex.repeat.set(w / iw, h / ih);
+      logoTex.offset.set(x / iw, 1 - (y + h) / ih);
+      width = Math.min(2.32, 0.76 * w / h);
+      height = width * h / w;
+    }
     const logoFace = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.3, 0.63),
-      new THREE.MeshBasicMaterial({ map: logoTex, transparent: true })
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({ map: logoTex, transparent: !brand.crop, toneMapped: !brand.crop })
     );
     logoFace.position.set(0, 0.78, 0.068);
     g.add(logoFace);
@@ -353,8 +363,19 @@ export class ChristmasPlazaScene {
     snowCap.position.set(0, 1.28, 0);
     g.add(snowCap);
 
-    g.position.set(0, 0, 10.2);
     this.scene.add(g);
+    return g;
+  }
+
+  layoutLogoPlaques() {
+    // Keep the whole row in the entrance camera's frame on portrait screens as well.
+    const scale = Math.min(1, this.camera.aspect * 0.98);
+    this.logoPlaques.forEach((plaque, index) => {
+      const side = index - 1;
+      plaque.scale.setScalar(scale);
+      plaque.position.set(side * 2.93 * scale, 0, 4.9 - Math.abs(side) * 0.22);
+      plaque.rotation.y = -side * 0.15;
+    });
   }
 
   buildVillageCottages() {
@@ -1599,6 +1620,7 @@ export class ChristmasPlazaScene {
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      this.layoutLogoPlaques();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 

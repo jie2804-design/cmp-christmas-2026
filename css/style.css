@@ -1277,3 +1277,11 @@ body {
 @keyframes character-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.75rem); } }
 @media (max-width: 680px) { .no-webgl-roles { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 470px; } .no-webgl-roles img { max-height: 16vh; object-fit: contain; } }
 @media (prefers-reduced-motion: reduce) { .no-webgl-roles img { animation: none; } }
+
+/* Snow-capped partner signs for the non-WebGL entrance. */
+.no-webgl-brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,18px);width:min(100%,660px);padding-bottom:12px}
+.no-webgl-brand{position:relative;display:grid;place-items:center;background:#fff;border:2px solid #e2b657;border-top:5px solid #f7fcff;border-radius:6px;box-shadow:0 3px 8px #051f22a0;min-height:44px;aspect-ratio:2.5;padding:4px 6px;isolation:isolate}
+.no-webgl-brand:before,.no-webgl-brand:after{content:"";position:absolute;top:100%;height:10px;width:5px;border-radius:0 0 2px 2px;background:#49756a}
+.no-webgl-brand:before{left:9%}.no-webgl-brand:after{right:9%}
+.no-webgl-brand img,.no-webgl-brand svg{display:block;width:100%;height:100%;object-fit:contain;min-height:0;max-height:65px}
+@media (max-width:680px){.no-webgl-stage{gap:1rem}.no-webgl-brand img,.no-webgl-brand svg{max-height:34px}}

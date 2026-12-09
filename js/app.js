@@ -1,4 +1,5 @@
-import { ChristmasPlazaScene } from './scene3d.js?v=20261209-admin1';
+import { brandPlaques } from './brand-plaques.js?v=20261209-brands1';
+import { ChristmasPlazaScene } from './scene3d.js?v=20261209-brands1';
 import { fetchPublicCards, fetchCardPhoto, bindPostForm, fetchExecutiveNames } from './data-service.js?v=20261209-moderate1';
 
 let plazaScene = null;
@@ -187,6 +188,33 @@ function initUI() {
       row.append(role);
     }
     stage.append(row);
+    const signs = document.createElement('div');
+    signs.className = 'no-webgl-brands';
+    signs.setAttribute('aria-label', '聖誕廣場品牌立牌');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    for (const brand of brandPlaques) {
+      const plaque = document.createElement('div');
+      plaque.className = 'no-webgl-brand';
+      if (brand.crop) {
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', brand.name);
+        svg.setAttribute('viewBox', brand.crop.join(' '));
+        const img = document.createElementNS(svgNS, 'image');
+        img.setAttribute('href', brand.asset);
+        img.setAttribute('width', brand.imageSize[0]);
+        img.setAttribute('height', brand.imageSize[1]);
+        svg.append(img);
+        plaque.append(svg);
+      } else {
+        const img = document.createElement('img');
+        img.src = brand.asset;
+        img.alt = brand.name;
+        plaque.append(img);
+      }
+      signs.append(plaque);
+    }
+    stage.append(signs);
     canvas.replaceWith(stage);
     for (const selector of ['.camera-bar-wrap','.scene-tip','#btn-toggle-snow','#btn-toggle-walk']) {
       document.querySelector(selector)?.setAttribute('hidden', '');
