@@ -1,7 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const EXEC_PROFILES = [];
+const EXEC_PROFILES = [
+  { id: 'exec_1', name: '博士主管', img: './assets/chibi/exec_1.png', lines: ["大家今年辛苦了！聖誕快樂🎄", "願你平安、健康、天天有好心情✨"] },
+  { id: 'exec_2', name: '氣質主管', img: './assets/chibi/exec_2.png', lines: ["把想說的感謝掛在聖誕樹上吧💌", "謝謝一路上互相照顧的大家✨"] },
+  { id: 'exec_3', name: '暖心主管', img: './assets/chibi/exec_3.png', lines: ["願新的一年有更多小小的快樂🌟", "啟新夥伴，聖誕快樂💚"] },
+  { id: 'exec_4', name: '溫柔主管', img: './assets/chibi/exec_4.png', lines: ["去看看樹上的祝福吧💌", "祝你度過一個溫暖的聖誕節⛄"] },
+  { id: 'exec_5', name: '活力主管', img: './assets/chibi/exec_5.png', lines: ["一起迎接新的開始🎅", "願每個努力都被看見✨"] },
+  { id: 'exec_6', name: '歡樂主管', img: './assets/chibi/exec_6.png', lines: ["叮叮噹～聖誕快樂🔔", "今天也記得對自己好一點🎄"] },
+  { id: 'exec_7', name: '親切主管', img: './assets/chibi/exec_7.png', lines: ["謝謝每位在崗位上發光的夥伴✨", "把溫暖留給身邊的人💚"] },
+  { id: 'exec_8', name: '型男主管', img: './assets/chibi/exec_8.png', lines: ["翡翠聖誕廣場下雪了❄️", "Merry Christmas 2026! 🎄"] },
+  { id: 'exec_9', name: '星光主管', img: './assets/chibi/exec_9.png', lines: ["點亮心裡的光，迎接新一年🌟", "祝啟新大家庭聖誕快樂🎅"] },
+];
 
 const CARD_THEME_PALETTES = {
   gold: { bg: '#fff5d1', border: '#e5b34b', accent: '#99640b', text: '#2a2210' },
