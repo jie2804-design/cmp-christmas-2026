@@ -158,12 +158,35 @@ function initUI() {
   const canvas = document.getElementById('scene-canvas');
   const bubblesLayer = document.getElementById('bubbles-layer');
 
-  plazaScene = new ChristmasPlazaScene(canvas, bubblesLayer, {
+  try {
+    plazaScene = new ChristmasPlazaScene(canvas, bubblesLayer, {
     onCardClick: (card) => openCardReader(card),
     onFollowChange: (name) => {
       followTargetName.textContent = name;
-    },
-  });
+      },
+    });
+  } catch {
+    const stage = document.createElement('section');
+    stage.className = 'no-webgl-stage';
+    stage.setAttribute('aria-label', '聖誕主管角色動畫');
+    const note = document.createElement('p');
+    note.textContent = '此瀏覽器不支援 3D 顯示，已切換成角色動畫。';
+    stage.append(note);
+    const row = document.createElement('div');
+    row.className = 'no-webgl-roles';
+    for (let i=1; i<=9; i++) {
+      const role = document.createElement('img');
+      role.src = './assets/chibi/exec_' + i + '.png';
+      role.alt = '聖誕主管角色 ' + i;
+      role.style.setProperty('--step', i);
+      row.append(role);
+    }
+    stage.append(row);
+    canvas.replaceWith(stage);
+    for (const selector of ['.camera-bar-wrap','.scene-tip','#btn-toggle-snow','#btn-toggle-walk']) {
+      document.querySelector(selector)?.setAttribute('hidden', '');
+    }
+  }
 
   // Load cards and fade out loading screen
   loadCards().finally(() => {
@@ -180,14 +203,14 @@ function initUI() {
   btnSnow.addEventListener('click', () => {
     const next = !btnSnow.classList.contains('on');
     btnSnow.classList.toggle('on', next);
-    plazaScene.setSnowEnabled(next);
+    plazaScene?.setSnowEnabled(next);
   });
 
   const btnWalk = document.getElementById('btn-toggle-walk');
   btnWalk.addEventListener('click', () => {
     const next = !btnWalk.classList.contains('on');
     btnWalk.classList.toggle('on', next);
-    plazaScene.setWalkEnabled(next);
+    plazaScene?.setWalkEnabled(next);
   });
 
   // Camera Switcher Buttons
@@ -196,12 +219,12 @@ function initUI() {
       const mode = btn.dataset.mode;
       document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('active', b === btn));
       followBanner.classList.toggle('visible', mode === 'follow');
-      plazaScene.setCameraMode(mode);
+      plazaScene?.setCameraMode(mode);
     });
   });
 
   document.getElementById('btn-follow-next').addEventListener('click', () => {
-    plazaScene.nextFollowTarget();
+    plazaScene?.nextFollowTarget();
   });
 
   // Modal Close Buttons & Backdrops

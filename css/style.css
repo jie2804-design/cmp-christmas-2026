@@ -1267,3 +1267,13 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Animation and access to the sample wall when WebGL is unavailable. */
+[hidden] { display: none !important; }
+.no-webgl-stage { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 2rem; padding: 6rem 1rem 3rem; background: radial-gradient(ellipse at 50% 70%, #387767 0%, #0a322d 45%, #041a1b 100%); text-align: center; overflow: auto; }
+.no-webgl-stage p { color: #fcf3ce; font-size: 0.95rem; }
+.no-webgl-roles { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 0.25rem; max-width: 980px; width: 100%; }
+.no-webgl-roles img { width: 100%; animation: character-bob 2.6s ease-in-out infinite; animation-delay: calc(var(--step) * -170ms); }
+@keyframes character-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-0.75rem); } }
+@media (max-width: 680px) { .no-webgl-roles { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 470px; } .no-webgl-roles img { max-height: 16vh; object-fit: contain; } }
+@media (prefers-reduced-motion: reduce) { .no-webgl-roles img { animation: none; } }
