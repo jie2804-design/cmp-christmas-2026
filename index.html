@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 啟新聖誕感謝小卡｜唯讀預覽</title>
+  <title>2026 啟新聖誕感謝小卡</title>
   <meta name="description" content="聖誕感謝小卡 3D 場景公開預覽，僅展示虛構範例。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +17,10 @@
       }
     }
   </script>
-</head>
+<style>
+.cmp-post-dialog{width:min(33rem,calc(100vw - 1.5rem));max-height:90dvh;overflow:auto;border:1px solid #d7bc79;border-radius:1.2rem;background:#0b3430;color:#fff3d6;padding:1.4rem;box-shadow:0 1rem 3rem #0008}
+.cmp-post-dialog::backdrop{background:#051b1caa}.cmp-post-dialog form{display:grid;gap:.7rem;position:relative}.cmp-post-dialog h2{font-size:1.35rem;margin:0 2rem 0 0}.cmp-post-dialog p{font-size:.87rem;line-height:1.45}.cmp-post-dialog label{display:grid;gap:.2rem;font-weight:600}.cmp-post-dialog small{font-weight:400;font-size:.76rem;color:#f2dbaa}.cmp-post-dialog input,.cmp-post-dialog textarea{width:100%;border:1px solid #cbb47c99;border-radius:.55rem;background:#16443f;color:white;padding:.55rem;font:inherit}.cmp-post-dialog textarea{resize:vertical}.cmp-post-dialog .cmp-close{position:absolute;right:0;top:0;color:inherit;background:transparent;border:0;font-size:1.15rem;cursor:pointer}#cmp-post-result:empty{display:none}.cmp-post-dialog button[type=submit]{justify-self:start}
+</style></head>
 <body>
   <!-- Loading Screen -->
   <div id="loading-overlay">
@@ -51,10 +54,11 @@
       </div>
 
       <nav class="nav-actions" aria-label="主導覽">
+        <button id="cmp-post-open" class="nav-pill" type="button">✏️ 寫小卡</button>
         <button id="btn-nav-wall" class="nav-pill" type="button">🎄 祝福牆</button>
       </nav>
 
-      <span class="nav-pill" role="note">唯讀預覽</span>
+      
     </header>
 
     <!-- Subtle Scene Interaction Tip -->
@@ -130,12 +134,27 @@
     </div>
 
     <div class="drawer-search">
-      <input id="drawer-search-input" class="form-input" type="search" placeholder="搜尋範例小卡" />
+      <input id="drawer-search-input" class="form-input" type="search" placeholder="搜尋祝福小卡" />
     </div>
 
     <div id="drawer-list" class="drawer-list"></div>
   </aside>
 
-  <script type="module" src="./js/app.js?v=20261209-roles"></script>
+  
+  <dialog id="cmp-post-dialog" class="cmp-post-dialog" aria-labelledby="cmp-post-title">
+    <form id="cmp-post-form" autocomplete="off">
+      <button type="button" id="cmp-post-close" class="cmp-close" aria-label="關閉">✕</button>
+      <h2 id="cmp-post-title">寫一張聖誕小卡</h2>
+      <p>每個員編最多 10 張，僅前 3 張計入抽獎。第 4 張起仍可展示。</p>
+      <label>你的員工編號 <small>僅供限額及抽獎核對，不公開</small><input name="staff" type="text" required maxlength="20" spellcheck="false" autocapitalize="characters" autocomplete="off"></label>
+      <label>祝福對象 <small>請用暱稱或團隊名稱</small><input name="recipient" maxlength="40" placeholder="例如：一起努力的夥伴"></label>
+      <label>小卡內容<textarea name="message" rows="4" maxlength="240" placeholder="寫下你想說的話"></textarea></label>
+      <label>手寫小卡照片（選填）<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <p>文字會在公開祝福牆展示，請勿填入員編、姓名全名或聯絡資料。照片確認沒有個資後才展示。</p>
+      <p id="cmp-post-result" role="status" aria-live="polite"></p>
+      <button type="submit" class="nav-pill">送出小卡</button>
+    </form>
+  </dialog>
+  <script type="module" src="./js/app.js?v=20261209-open10"></script>
 </body>
 </html>

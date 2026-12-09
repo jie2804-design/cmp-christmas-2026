@@ -1,5 +1,5 @@
 import { ChristmasPlazaScene } from './scene3d.js?v=20261209-roles';
-import { fetchPublicCards } from './data-service.js';
+import { fetchPublicCards, fetchCardPhoto, bindPostForm } from './data-service.js?v=20261209-open10';
 
 let plazaScene = null;
 let allCards = [];
@@ -51,7 +51,9 @@ function closeModal(modalEl) {
   modalEl.classList.remove('open');
 }
 
+let openCardId = null;
 function openCardReader(card) {
+  openCardId = card.id;
   readerPaper.className = `wish-card-paper theme-${card.theme || 'gold'}`;
   readerToText.textContent = `To: ${card.recipient}`;
   readerSticker.textContent = card.sticker || '🎄';
@@ -64,7 +66,8 @@ function openCardReader(card) {
     readerPhoto.style.display = 'block';
   } else {
     readerPhoto.style.display = 'none';
-    readerPhoto.src = '';
+    readerPhoto.removeAttribute('src');
+    if(card.hasPhoto) void fetchCardPhoto(card.id).then(url => { if(url && openCardId === card.id){ readerPhoto.src = url; readerPhoto.style.display = 'block'; } }).catch(()=>{});
   }
   openModal(readerModal);
 }
@@ -131,9 +134,9 @@ async function loadCards() {
     const data = await fetchPublicCards();
     allCards = data.cards || [];
     animateCounter(statTotalCards, data.stats?.totalCards ?? allCards.length);
-    statEmpCount.textContent = `僅顯示展示用範例`;
+    statEmpCount.textContent = data.demo ? '展示用範例' : '活動祝福牆';
     if (plazaScene) {
-      plazaScene.setCards(allCards);
+      plazaScene.setCards(allCards.slice(0,70));
     }
   } catch (err) {
     console.error('Failed loading cards:', err);
@@ -187,6 +190,8 @@ function initUI() {
       document.querySelector(selector)?.setAttribute('hidden', '');
     }
   }
+
+  bindPostForm(async()=>{await loadCards(); if(wishDrawer.classList.contains('open')) renderDrawerList();});
 
   // Load cards and fade out loading screen
   loadCards().finally(() => {
